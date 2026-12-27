@@ -26,7 +26,24 @@ logging.basicConfig(
 )
 log = logging.getLogger("agribot")
 
-MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "best.pt"
+MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
+ONNX_PATH = MODEL_DIR / "best.onnx"
+MODEL_PATH = MODEL_DIR / "best.pt"
+MODEL_URL = __import__("os").environ.get("MODEL_URL", "")
+
+def ensure_onnx_model() -> bool:
+    """Download the ONNX model once if MODEL_URL is set (cloud deployment)."""
+    if ONNX_PATH.is_file():
+        return True
+    if not MODEL_URL:
+        return False
+    import urllib.request
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = ONNX_PATH.with_suffix(".tmp")
+    urllib.request.urlretrieve(MODEL_URL, tmp)
+    tmp.replace(ONNX_PATH)
+    log.info("Downloaded ONNX model from MODEL_URL")
+    return True
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_RETAINED_JOBS = 50
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp", "image/bmp"}
@@ -94,6 +111,9 @@ def load_model():
 
 def run_inference(data: bytes) -> dict[str, Any]:
     """Execute YOLOv8 inference on image bytes and return annotations."""
+    if ensure_onnx_model():
+        from app.onnx_model import run_onnx_inference
+        return run_onnx_inference(data, ONNX_PATH)
     image = Image.open(io.BytesIO(data)).convert("RGB")
     image.load()
     model = load_model()
@@ -215,7 +235,7 @@ def health():
     """Health check endpoint reporting API status and model availability."""
     return {
         "api": True,
-        "ai_model": "weights_available" if MODEL_PATH.is_file() else "weights_missing",
+        "ai_model": "weights_available" if (ONNX_PATH.is_file() or MODEL_PATH.is_file() or MODEL_URL) else "weights_missing",
         "model_loaded": load_model.cache_info().currsize > 0,
         "pending_jobs": QUEUE.qsize(),
         "permanent_local_storage": False,

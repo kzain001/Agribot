@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: agribot-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: MODEL_URL
+        value: https://huggingface.co/Zainkhan005/agribot-model/resolve/main/best.onnx
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:5173,https://kzain001.github.io
