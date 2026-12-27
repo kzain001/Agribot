@@ -1,0 +1,29 @@
+AgriBot - Quick Setup Guide (Windows)
+======================================
+
+Requirements:
+- Python 3.11+ (or Python 3.13)
+- Node.js LTS & npm
+
+1. Backend Setup (Terminal 1)
+-----------------------------
+cd backend
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install --upgrade pip
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Check backend:
+- Health: http://127.0.0.1:8000/api/health
+- Swagger Docs: http://127.0.0.1:8000/docs
+
+2. Frontend Setup (Terminal 2)
+------------------------------
+cd frontend
+npm install
+npm run dev -- --host 0.0.0.0
+
+(If PowerShell blocks `npm`, use `npm.cmd install` and `npm.cmd run dev -- --host 0.0.0.0`.)
+
+Open in browser:
+- http://localhost:5173
