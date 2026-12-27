@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {Activity, AlertTriangle, Bot, ChevronDown, Cloud, Eye, FileImage, FileText, Layers, LayoutDashboard, Leaf, MapPin, RefreshCw, Settings as SettingsIcon, ShieldAlert, ShieldCheck, Trash2, Upload, Wifi, X} from 'lucide-react';
-import {robotIsOnline, getAgronomicAdvice, clearSession, type LiveImage, type LiveRobot} from './services/api';
+import {API_BASE, robotIsOnline, getAgronomicAdvice, clearSession, type LiveImage, type LiveRobot} from './services/api';
 import './style.css';
 
 const nav = [
@@ -205,9 +205,9 @@ export default function App() {
       refreshInFlight.current = true;
       try {
         const [imageResponse, robotResponse, healthResponse] = await Promise.all([
-          fetch('/api/images'),
-          fetch('/api/robots'),
-          fetch('/api/health'),
+          fetch(`${API_BASE}/api/images`),
+          fetch(`${API_BASE}/api/robots`),
+          fetch(`${API_BASE}/api/health`),
         ]);
         if (!imageResponse.ok || !robotResponse.ok || !healthResponse.ok) {
           throw new Error('FastAPI backend is unavailable. Start the backend on port 8000.');
@@ -257,7 +257,7 @@ export default function App() {
     try {
       const body = new FormData();
       body.append('file', file);
-      const response = await fetch('/api/predict', {method: 'POST', body});
+      const response = await fetch(`${API_BASE}/api/predict`, {method: 'POST', body});
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail || 'Image analysis failed.');
       setManualPrediction(result);

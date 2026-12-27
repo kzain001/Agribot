@@ -1,3 +1,5 @@
+export const API_BASE: string = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+
 export interface DetectionBox {
   class_id: number;
   class_name: string;
@@ -179,7 +181,7 @@ export function getAgronomicAdvice(className?: string): DiseaseAdvice {
 
 export async function clearSession(): Promise<boolean> {
   try {
-    const res = await fetch('/api/session/clear', { method: 'POST' });
+    const res = await fetch(`${API_BASE}/api/session/clear`, { method: 'POST' });
     return res.ok;
   } catch {
     return false;
